@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>李世玉，生日快乐！</title>
+    <style>
+        :root {
+            --cream: #faf3e8;
+            --warm-beige: #f5e6d3;
+            --soft-gold: #d4b896;
+            --light-peach: #f0d5c0;
+            --macaron-pink: #e8c4b8;
+            --macaron-green: #bcc9b0;
+            --macaron-blue: #b8c8d8;
+            --text-primary: #5c4a3a;
+            --text-soft: #8b7355;
+            --text-light: #b0a090;
+            --card-bg: rgba(255, 248, 240, 0.78);
+            --card-border: rgba(200, 170, 140, 0.28);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: #faf3e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            cursor: grab;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        body:active { cursor: grabbing; }
+        body.dragging { cursor: grabbing; }
+
+        /* ---- 柔光叠加层 ---- */
+        .soft-glow-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(255, 240, 220, 0.35) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 70%, rgba(255, 225, 200, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 60%, rgba(255, 235, 210, 0.2) 0%, transparent 50%);
+        }
+
+        #cityCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* ---- 主容器 ---- */
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: clamp(28px, 5vw, 50px) clamp(18px, 4vw, 36px);
+            max-width: 620px;
+            width: 92%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .container > * { pointer-events: auto; }
+
+        /* ---- 蛋糕 ---- */
+        .cake-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        .cake {
+            font-size: clamp(58px, 10vw, 80px);
+            display: inline-block;
+            animation: cakeFloat 5s ease-in-out infinite;
+            filter: drop-shadow(0 6px 16px rgba(180, 140, 100, 0.25));
+            transition: filter 0.6s;
+        }
+        @keyframes cakeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        /* 烛光光晕 */
+        .cake-glow {
+            position: absolute;
+            top: -8px; left: 50%;
+            transform: translateX(-50%);
+            width: 50px; height: 50px;
+            background: radial-gradient(circle, rgba(255, 200, 120, 0.45) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: candleGlow 2.5s ease-in-out infinite;
+        }
+        @keyframes candleGlow {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.85; transform: translateX(-50%) scale(1.25); }
+        }
+
+        /* ---- 蜡烛 ---- */
+        .candles {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2px;
+            flex-wrap: wrap;
+        }
+        .candle {
+            font-size: clamp(32px, 6vw, 42px);
+            animation: candleFlicker 1.6s ease-in-out infinite;
+            animation-delay: var(--cdelay);
+            filter: drop-shadow(0 0 10px rgba(255, 185, 100, 0.4));
+        }
+        @keyframes candleFlicker {
+            0%, 100% { transform: scaleY(1) rotate(var(--rot, 0deg)); opacity: 0.9; }
+            30% { transform: scaleY(0.88) rotate(calc(var(--rot, 0deg) * -0.6)); opacity: 0.75; }
+            60% { transform: scaleY(1.04) rotate(calc(var(--rot, 0deg) * 0.4)); opacity: 0.95; }
+        }
+
+        /* ---- 标题 ---- */
+        .title {
+            font-size: clamp(30px, 7vw, 48px);
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            background: linear-gradient(135deg, #c8a87c 0%, #e0c090 25%, #d4a878 50%, #e8c8a0 75%, #c8a07c 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleBreathe 5s ease-in-out infinite;
+            margin: 6px 0;
+            line-height: 1.35;
+            filter: drop-shadow(0 1px 4px rgba(180, 140, 100, 0.25));
+        }
+        @keyframes titleBreathe {
+            0%, 100% {
+                background-position: 0% 50%;
+                filter: drop-shadow(0 1px 4px rgba(180, 140, 100, 0.25));
+            }
+            50% {
+                background-position: 100% 50%;
+                filter: drop-shadow(0 2px 10px rgba(200, 160, 110, 0.45));
+            }
+        }
+
+        /* ---- 副标题 ---- */
+        .subtitle {
+            font-size: clamp(14px, 2.6vw, 18px);
+            color: #b8a088;
+            letter-spacing: 0.18em;
+            margin-bottom: 6px;
+            opacity: 0;
+            animation: gentleFadeIn 1.8s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        /* ---- 装饰线 ---- */
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4b896, #d4a878, #d4b896, transparent);
+            margin: 10px auto;
+            border-radius: 1px;
+        }
+
+        /* ---- 祝福卡片 ---- */
+        .blessing {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid var(--card-border);
+            border-radius: 18px;
+            padding: clamp(22px, 4vw, 30px) clamp(18px, 3.5vw, 28px);
+            margin: 8px 0;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(160, 130, 100, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            animation: gentleFadeIn 2s ease forwards;
+            animation-delay: 0.8s;
+        }
+        .blessing .line {
+            color: #6b5640;
+            font-size: clamp(14px, 2.5vw, 16px);
+            line-height: 2.2;
+            letter-spacing: 0.16em;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .blessing .line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .blessing .highlight {
+            color: #c8956c;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+        }
+
+        /* ---- 底部 ---- */
+        .footer {
+            color: #bfaa90;
+            font-size: clamp(11px, 2vw, 13px);
+            letter-spacing: 0.14em;
+            opacity: 0;
+            animation: gentleFadeIn 2s ease forwards;
+            animation-delay: 2.5s;
+        }
+
+        /* ---- 五彩纸屑 ---- */
+        .confetti-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .confetti {
+            position: absolute;
+            border-radius: 3px;
+            animation: confettiFall var(--fall-duration) linear infinite;
+            animation-delay: var(--fall-delay);
+            top: -12px;
+            left: var(--left);
+            opacity: 0;
+        }
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            8% { opacity: 0.4; }
+            85% { opacity: 0.25; }
+            100% {
+                transform: translateY(105vh) rotate(var(--spin)) scale(0.3);
+                opacity: 0;
+            }
+        }
+        @keyframes gentleFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---- 左上角致语 ---- */
+        .to-line {
+            position: fixed;
+            top: clamp(18px, 3vh, 30px);
+            left: clamp(18px, 4vw, 32px);
+            z-index: 3;
+            color: rgba(160, 130, 100, 0.45);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            animation: gentleFadeIn 2s ease both;
+            animation-delay: 2.6s;
+            pointer-events: none;
+        }
+
+        /* ---- 署名 ---- */
+        .signature {
+            position: fixed;
+            bottom: clamp(18px, 3vh, 28px);
+            right: clamp(18px, 4vw, 32px);
+            z-index: 3;
+            color: rgba(160, 130, 100, 0.45);
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            animation: gentleFadeIn 2s ease both;
+            animation-delay: 3s;
+            pointer-events: none;
+        }
+
+        /* ---- 提示 ---- */
+        .hint {
+            position: fixed;
+            bottom: clamp(18px, 3vh, 28px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            color: rgba(160, 130, 100, 0.5);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            animation: gentleFadeIn 2s ease both;
+            animation-delay: 2.8s;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 柔光层 -->
+    <div class="soft-glow-overlay"></div>
+
+    <!-- 3D 画布 -->
+    <canvas id="cityCanvas"></canvas>
+
+    <!-- 纸屑 -->
+    <div class="confetti-container" id="confetti"></div>
+
+    <!-- 主内容 -->
+    <div class="container">
+        <div class="candles">
+            <span class="candle" style="--cdelay: 0s; --rot: -4deg;">🕯️</span>
+            <span class="candle" style="--cdelay: 0.35s; --rot: 2deg;">🕯️</span>
+            <span class="candle" style="--cdelay: 0.7s; --rot: -3deg;">🕯️</span>
+        </div>
+
+        <div class="cake-wrap">
+            <div class="cake-glow"></div>
+            <div class="cake">🎂</div>
+        </div>
+
+        <h1 class="title">李世玉，生日快乐！</h1>
+        <div class="subtitle">— Happy Birthday —</div>
+
+        <div class="divider"></div>
+
+        <div class="blessing" id="blessingCard">
+            <p class="line" data-delay="1200">致我最好的兄弟&nbsp; <span class="highlight">李世玉</span></p>
+            <p class="line" data-delay="2200">又一年啦。</p>
+            <p class="line" data-delay="3000">一路走来，<span class="highlight">有你并肩</span>，真好。</p>
+            <p class="line" data-delay="4000">愿你的每一天都<span class="highlight">三餐温暖</span>，</p>
+            <p class="line" data-delay="5000">每一年都<span class="highlight">岁岁无忧</span>。</p>
+            <p class="line" data-delay="6000">愿<span class="highlight">前路平坦</span>，步步踏实，</p>
+            <p class="line" data-delay="7000">愿<span class="highlight">万事顺心</span>，平安健康。</p>
+            <p class="line" data-delay="8200">我们还要一起走过很多很多年，</p>
+            <p class="line" data-delay="9200">做<span class="highlight">一辈子的兄弟</span>&#x1F91D;</p>
+            <p class="line" data-delay="10200" style="margin-top:6px;">&#x1F382; <span class="highlight">生日快乐</span> &#x1F382;</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="footer">年年有今日 · 岁岁常相伴</div>
+    </div>
+
+    <div class="to-line">to &nbsp;高中最好的兄弟</div>
+    <div class="hint">🖱 拖拽旋转 &nbsp;·&nbsp; 滚轮远近</div>
+    <div class="signature">from &nbsp;墨玖</div>
+
+    <!-- ==================== Three.js ==================== -->
+    <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // ======================== 场景 ========================
+        const canvas = document.getElementById('cityCanvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#faf3e8');
+        scene.fog = new THREE.Fog('#faf3e8', 22, 65);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 150);
+        camera.position.set(10, 10, 16);
+        camera.lookAt(0, 0, 0);
+
+        // ======================== 光照 ========================
+        const ambient = new THREE.AmbientLight('#fff8f0', 2.8);
+        scene.add(ambient);
+
+        const sun = new THREE.DirectionalLight('#ffe8d4', 5.5);
+        sun.position.set(12, 24, 6);
+        sun.castShadow = true;
+        sun.shadow.mapSize.width = 2048;
+        sun.shadow.mapSize.height = 2048;
+        sun.shadow.camera.near = 0.5;
+        sun.shadow.camera.far = 120;
+        sun.shadow.camera.left = -30;
+        sun.shadow.camera.right = 30;
+        sun.shadow.camera.top = 30;
+        sun.shadow.camera.bottom = -30;
+        sun.shadow.bias = -0.00025;
+        scene.add(sun);
+
+        const hemi = new THREE.HemisphereLight('#fff2e6', '#c8b898', 1.6);
+        scene.add(hemi);
+
+        // ======================== 地面 ========================
+        const grassGeom = new THREE.PlaneGeometry(60, 60);
+        const grassMat = new THREE.MeshStandardMaterial({ color: '#c8d4b8', roughness: 0.85, metalness: 0 });
+        const grass = new THREE.Mesh(grassGeom, grassMat);
+        grass.rotation.x = -Math.PI / 2;
+        grass.position.y = -0.05;
+        grass.receiveShadow = true;
+        scene.add(grass);
+
+        function addDirtPatch(x, z, w, d) {
+            const g = new THREE.PlaneGeometry(w, d);
+            const m = new THREE.MeshStandardMaterial({ color: '#d4c8b0', roughness: 0.9 });
+            const p = new THREE.Mesh(g, m);
+            p.rotation.x = -Math.PI / 2;
+            p.position.set(x, 0.01, z);
+            p.receiveShadow = true;
+            scene.add(p);
+        }
+        addDirtPatch(0, 0, 2.2, 18);
+        addDirtPatch(0, 0, 16, 2.2);
+
+        const plazaG = new THREE.CircleGeometry(2.3, 16);
+        const plazaM = new THREE.MeshStandardMaterial({ color: '#dcccb4', roughness: 0.85 });
+        const plaza = new THREE.Mesh(plazaG, plazaM);
+        plaza.rotation.x = -Math.PI / 2;
+        plaza.position.set(0, 0.02, 0);
+        plaza.receiveShadow = true;
+        scene.add(plaza);
+
+        // ======================== 方块工具 ========================
+        function block(x, y, z, w, h, d, color, roughness = 0.7) {
+            const g = new THREE.BoxGeometry(w, h, d);
+            const m = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.04 });
+            const mesh = new THREE.Mesh(g, m);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            return mesh;
+        }
+
+        const world = new THREE.Group();
+
+        // ======================== 小屋（马卡龙低饱和色） ========================
+        function buildHouse(cx, cz, wallColor, roofColor, doorColor) {
+            const g = new THREE.Group();
+            const bw = 1.6, bd = 1.4, wallH = 2.0;
+
+            const body = block(0, wallH / 2, 0, bw, wallH, bd, wallColor, 0.6);
+            body.position.x += cx; body.position.z += cz;
+            g.add(body);
+
+            const roofW = bw + 0.6, roofD = bd + 0.6;
+            const layers = 4;
+            for (let i = 0; i < layers; i++) {
+                const ly = wallH + i * 0.4 + 0.2;
+                const s = 1 - i * 0.22;
+                g.add(block(cx, ly, cz, roofW * s, 0.4, roofD * s, roofColor, 0.5));
+            }
+            g.add(block(cx, wallH + layers * 0.4 + 0.2, cz, 0.32, 0.38, 0.32, roofColor, 0.5));
+
+            // 门
+            g.add(block(cx, 0.7, cz + bd / 2 + 0.02, 0.46, 1.3, 0.08, doorColor, 0.5));
+            g.add(block(cx + 0.11, 0.7, cz + bd / 2 + 0.07, 0.08, 0.08, 0.06, '#c8b088', 0.3));
+
+            // 窗户
+            const winCol = '#d8e8f0';
+            [-0.32, 0.32].forEach(wx => {
+                g.add(block(cx + wx, 1.35, cz + bd / 2 + 0.02, 0.3, 0.3, 0.04, winCol, 0.3));
+            });
+            return g;
+        }
+
+        const houseColors = [
+            ['#f5ede0', '#d4b8a0', '#b89878'],  // 奶油墙 / 浅棕瓦 / 深木门
+            ['#f8f1e6', '#ccaa90', '#a88868'],
+            ['#f6efe2', '#d0b498', '#b09070'],
+            ['#faf3ea', '#d8bca4', '#b89878'],
+            ['#f7f0e3', '#ceb294', '#ac8c6c'],
+        ];
+
+        const housePositions = [
+            [-4.2, -4.2], [4.2, -4.2], [-4.2, 4.2], [4.2, 4.2],
+            [-7.2, -1.8], [7.2, -1.8], [-1.8, -7.2], [1.8, 7.2],
+        ];
+        housePositions.forEach(([hx, hz], i) => {
+            const [w, r, d] = houseColors[i % houseColors.length];
+            world.add(buildHouse(hx, hz, w, r, d));
+        });
+
+        // ======================== 方块树 ========================
+        function buildTree(tx, tz, size = 1) {
+            const g = new THREE.Group();
+            const tH = 2.0 * size, tW = 0.28 * size;
+            g.add(block(tx, tH / 2, tz, tW, tH, tW, '#c4a888', 0.7));
+
+            const crownBase = tH;
+            const crownCols = ['#b0c4a0', '#bccca8', '#a8bc98', '#c0d0b0'];
+            for (let i = 0; i < 3; i++) {
+                const ly = crownBase + i * 0.38 * size;
+                const lw = (1.1 - i * 0.22) * size;
+                g.add(block(tx, ly, tz, lw, 0.38 * size, lw, crownCols[i], 0.65));
+            }
+            g.add(block(tx, crownBase + 3 * 0.38 * size, tz, 0.36 * size, 0.32 * size, 0.36 * size, '#a0b890', 0.6));
+            return g;
+        }
+
+        const treePositions = [
+            [-7, -7], [7, -7], [-7, 7], [7, 7],
+            [-9, 0], [9, 0], [0, -9], [0, 9],
+            [-6, -10], [6, 10], [-10, 4], [10, -4],
+            [-3, -10], [10, 6], [-10, -6], [3, 10],
+        ];
+        treePositions.forEach(([tx, tz]) => {
+            world.add(buildTree(tx, tz, 0.65 + Math.random() * 0.6));
+        });
+
+        // ======================== 围栏 ========================
+        function fencePost(x, z) {
+            world.add(block(x, 0.45, z, 0.12, 0.9, 0.12, '#d4c0a8', 0.55));
+            world.add(block(x, 0.92, z, 0.19, 0.1, 0.19, '#d4c0a8', 0.55));
+        }
+        for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * Math.PI * 2;
+            fencePost(Math.cos(a) * 2.7, Math.sin(a) * 2.7);
+        }
+
+        // ======================== 小花（低饱和马卡龙色） ========================
+        function addFlower(fx, fz) {
+            world.add(block(fx, 0.22, fz, 0.05, 0.44, 0.05, '#b0c0a0', 0.5));
+            const petalCols = ['#e8d0c0', '#f0d8c8', '#e8ccc0', '#f0dcd0', '#ecd4c8', '#f0e0d0', '#e4c8b8'];
+            world.add(block(fx, 0.5, fz, 0.15, 0.17, 0.15, petalCols[Math.floor(Math.random() * petalCols.length)], 0.5));
+        }
+        for (let i = 0; i < 50; i++) {
+            const fx = (Math.random() - 0.5) * 22;
+            const fz = (Math.random() - 0.5) * 22;
+            if (Math.abs(fx) < 1.5 && Math.abs(fz) < 9) continue;
+            if (Math.abs(fz) < 1.5 && Math.abs(fx) < 8) continue;
+            if (Math.abs(fx) < 3 && Math.abs(fz) < 3) continue;
+            addFlower(fx, fz);
+        }
+
+        // ======================== 路灯 ========================
+        function addLamp(lx, lz) {
+            const g = new THREE.Group();
+            g.add(block(lx, 1.1, lz, 0.16, 2.2, 0.16, '#c8b898', 0.5));
+            const lampG = new THREE.BoxGeometry(0.3, 0.4, 0.3);
+            const lampM = new THREE.MeshBasicMaterial({ color: '#ffe8c8' });
+            const lamp = new THREE.Mesh(lampG, lampM);
+            lamp.position.set(lx, 2.2, lz);
+            g.add(lamp);
+            const glowG = new THREE.SphereGeometry(0.42, 8, 8);
+            const glowM = new THREE.MeshBasicMaterial({ color: '#fff4e0', transparent: true, opacity: 0.28, depthWrite: false });
+            const glow = new THREE.Mesh(glowG, glowM);
+            glow.position.set(lx, 2.2, lz);
+            g.add(glow);
+            return g;
+        }
+        [-5, -2.5, 2.5, 5].forEach(p => {
+            world.add(addLamp(p, 0));
+            world.add(addLamp(0, p));
+        });
+
+        // ======================== 喷泉 ========================
+        const pondG = new THREE.CylinderGeometry(1.1, 1.3, 0.28, 16);
+        const pondM = new THREE.MeshStandardMaterial({ color: '#b8ccd8', roughness: 0.32, metalness: 0.12 });
+        const pond = new THREE.Mesh(pondG, pondM);
+        pond.position.set(0, 0.14, 0);
+        pond.receiveShadow = true;
+        world.add(pond);
+        world.add(block(0, 0.62, 0, 0.22, 1.1, 0.22, '#d8d8d0', 0.3));
+        const topG = new THREE.CylinderGeometry(0.36, 0.46, 0.22, 8);
+        const topM = new THREE.MeshStandardMaterial({ color: '#e0e0d8', roughness: 0.3, metalness: 0.18 });
+        const ft = new THREE.Mesh(topG, topM);
+        ft.position.set(0, 1.18, 0);
+        world.add(ft);
+
+        scene.add(world);
+
+        // ======================== 漂浮爱心（低饱和暖色） ========================
+        const heartsGroup = new THREE.Group();
+        const heartCount = 35;
+        const heartsData = [];
+        for (let i = 0; i < heartCount; i++) {
+            const g = new THREE.Group();
+            const col = ['#e8ccc0', '#f0d8cc', '#ecd4c8', '#f0dcd4', '#e4c8b8'][Math.floor(Math.random() * 5)];
+            const hG = new THREE.BoxGeometry(0.16, 0.16, 0.06);
+            const hM = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, depthWrite: false });
+            g.add(new THREE.Mesh(hG, hM));
+            const dG = new THREE.SphereGeometry(0.1, 6, 6);
+            const dM = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, depthWrite: false });
+            g.add(new THREE.Mesh(dG, dM));
+
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 3 + Math.random() * 14;
+            const baseY = 2.2 + Math.random() * 10;
+            g.position.set(Math.cos(angle) * dist, baseY, Math.sin(angle) * dist);
+            heartsGroup.add(g);
+            heartsData.push({ mesh: g, baseY, speed: 0.25 + Math.random() * 0.55, amp: 0.25 + Math.random() * 0.9, off: Math.random() * Math.PI * 2 });
+        }
+        scene.add(heartsGroup);
+
+        // ======================== 360° 拖拽旋转 ========================
+        let theta = Math.PI * 0.28;  // 水平旋转角
+        let phi = Math.PI * 0.28;    // 垂直俯仰角
+        let radius = 15;
+        const targetRad = { val: radius };
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+        let autoRotateSpeed = 0.12; // 自动旋转速度（度/秒）
+
+        function sphericalToCartesian(t, p, r) {
+            return {
+                x: r * Math.sin(p) * Math.cos(t),
+                y: r * Math.cos(p),
+                z: r * Math.sin(p) * Math.sin(t),
+            };
+        }
+
+        function updateCamera() {
+            const pos = sphericalToCartesian(theta, phi, radius);
+            camera.position.set(pos.x, pos.y, pos.z);
+            camera.lookAt(0, 1.6, 0);
+        }
+
+        // 鼠标/触摸按下
+        function onPointerDown(e) {
+            isDragging = true;
+            document.body.classList.add('dragging');
+            prevPointer.x = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+            prevPointer.y = e.clientY || (e.touches && e.touches[0].clientY) || 0;
+        }
+
+        // 移动
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            const px = e.clientX || (e.touches && e.touches[0].clientX) || prevPointer.x;
+            const py = e.clientY || (e.touches && e.touches[0].clientY) || prevPointer.y;
+            const dx = px - prevPointer.x;
+            const dy = py - prevPointer.y;
+
+            const sensitivity = 0.006;
+            theta -= dx * sensitivity;
+            phi -= dy * sensitivity;
+
+            // 限制俯仰：不能翻到底下或顶上
+            phi = Math.max(0.15, Math.min(Math.PI * 0.48, phi));
+
+            prevPointer.x = px;
+            prevPointer.y = py;
+            updateCamera();
+        }
+
+        // 松开
+        function onPointerUp() {
+            isDragging = false;
+            document.body.classList.remove('dragging');
+        }
+
+        // 滚轮缩放
+        function onWheel(e) {
+            e.preventDefault();
+            radius += e.deltaY * 0.02;
+            radius = Math.max(7, Math.min(24, radius));
+            targetRad.val = radius;
+            updateCamera();
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown, { passive: false });
+        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('mousemove', onPointerMove, { passive: false });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('mouseup', onPointerUp);
+        window.addEventListener('touchend', onPointerUp);
+        canvas.addEventListener('wheel', onWheel, { passive: false });
+
+        // 阻止 canvas 上的右键菜单（方便拖拽）
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        updateCamera();
+
+        // ======================== 动画循环 ========================
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.elapsedTime;
+            const dt = Math.min(clock.getDelta(), 0.1);
+
+            // 自动旋转（不拖拽时缓慢自转）
+            if (!isDragging) {
+                theta += autoRotateSpeed * (Math.PI / 180) * dt;
+                updateCamera();
+            }
+
+            // 爱心浮动
+            heartsData.forEach(hd => {
+                hd.mesh.position.y = hd.baseY + Math.sin(time * hd.speed + hd.off) * hd.amp;
+                hd.mesh.rotation.y += 0.004;
+            });
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 响应式
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ======================== 打字机逐字浮现 ========================
+        function typewriter(element, text, startDelay, charInterval, onComplete) {
+            setTimeout(() => {
+                element.innerHTML = '';
+                element.classList.add('visible');
+                let i = 0;
+                // 先把文本塞进一个临时解析：保留 HTML 标签
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = text;
+                // 用 TreeWalker 遍历文本节点
+                const walker = document.createTreeWalker(tempDiv, NodeFilter.SHOW_TEXT, null, false);
+                const textNodes = [];
+                while (walker.nextNode()) textNodes.push(walker.currentNode);
+                // 清空所有文本节点内容
+                textNodes.forEach(n => { n.textContent = ''; });
+                element.innerHTML = tempDiv.innerHTML;
+
+                // 重新获取真实 DOM 中的文本节点
+                const realWalker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+                const realTextNodes = [];
+                while (realWalker.nextNode()) realTextNodes.push(realWalker.currentNode);
+
+                // 展开每个文本节点的原始字符
+                const allChars = [];
+                realTextNodes.forEach(node => {
+                    const original = textNodes[realTextNodes.indexOf(node)]?.textContent || node.textContent || '';
+                    for (const ch of original) {
+                        allChars.push({ node, char: ch });
+                    }
+                });
+                // 先全部清空
+                realTextNodes.forEach(n => { n.textContent = ''; });
+
+                // 逐字
+                allChars.forEach((item, idx) => {
+                    setTimeout(() => {
+                        item.node.textContent += item.char;
+                        if (idx === allChars.length - 1 && onComplete) onComplete();
+                    }, idx * charInterval);
+                });
+            }, startDelay);
+        }
+
+        // 页面加载后开始打字
+        const blessingCard = document.getElementById('blessingCard');
+        const lines = blessingCard.querySelectorAll('.line');
+
+        // 先全部隐藏文字内容，保存原始 innerHTML
+        const lineData = [];
+        lines.forEach(line => {
+            const html = line.innerHTML;
+            line.innerHTML = '';
+            line.style.opacity = '0';
+            line.style.transform = 'translateY(6px)';
+            lineData.push({ el: line, html, delay: parseInt(line.dataset.delay) || 0 });
+        });
+
+        // 启动打字机
+        function startTypewriter() {
+            lineData.forEach(({ el, html, delay }) => {
+                // 先让元素可见
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, delay - 100);
+
+                typewriter(el, html, delay, 60, () => {
+                    // 打完一行后微弱的完成标记
+                });
+            });
+        }
+
+        // 页面加载完后稍微等一下再开始
+        setTimeout(startTypewriter, 400);
+
+        // ======================== 纸屑（缩小、慢速、低饱和暖色） ========================
+        const confettiContainer = document.getElementById('confetti');
+        const confettiColors = [
+            '#eed8c0', '#f2dcc4', '#f0d8c0', '#f4e0cc', '#ecd4b8',
+            '#f0dcc8', '#eed8c4', '#f2dcc0', '#f4e0d0', '#f0dcd0',
+            '#e8d0b8', '#ecd8c4', '#f5e0cc', '#eedac4',
+        ];
+        for (let i = 0; i < 40; i++) {
+            const c = document.createElement('div');
+            c.classList.add('confetti');
+            c.style.backgroundColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            c.style.setProperty('--left', Math.random() * 100 + '%');
+            c.style.setProperty('--fall-duration', (Math.random() * 5 + 6) + 's');   // 6-11s 更慢
+            c.style.setProperty('--fall-delay', (Math.random() * 8) + 's');
+            c.style.setProperty('--spin', (Math.random() * 540 - 270) + 'deg');
+            c.style.width = (Math.random() * 5 + 3) + 'px';   // 3-8px 更小
+            c.style.height = (Math.random() * 5 + 3) + 'px';
+            confettiContainer.appendChild(c);
+        }
+    </script>
+</body>
+</html>
